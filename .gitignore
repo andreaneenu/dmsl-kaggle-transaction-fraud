@@ -1,0 +1,23 @@
+# ---- competition data (475 MB) : download from the Kaggle Data tab into data/
+data/*.csv
+transaction-fraud-detection/*.csv
+
+# ---- cached intermediates, rebuilt by train.py (510 MB)
+work/*.parquet
+work/*.npy
+work/*.npz
+work/*.log
+
+# ---- stale pre-window snapshot, superseded by this repo itself
+share/
+share.zip
+
+# ---- scratch
+submission.csv
+submission_k*.csv
+*.pyc
+__pycache__/
+.ipynb_checkpoints/
+.DS_Store
+work/submission_v1_backup.csv
+# duplicate of subs/sub01
