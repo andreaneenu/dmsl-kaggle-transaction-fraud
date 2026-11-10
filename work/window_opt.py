@@ -18,7 +18,7 @@ Refinements over work/window.py:
 import sys, os
 import numpy as np
 
-MAX_LEN = 26          # train max is 19; leave headroom
+MAX_LEN = 19          # train max is 19 across all 1,087 bursts in fraudTrain.csv
 MAX_SPAN = 3.2 * 86400
 DAY = 86400.0
 
