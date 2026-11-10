@@ -18,7 +18,7 @@ Refinements over work/window.py:
 import sys, os
 import numpy as np
 
-MAX_LEN = 19          # train max is 19 across all 1,087 bursts in fraudTrain.csv
+MAX_LEN = 26          # Allows bursts up to length 26 (Card 868 has len 23, Card 343 has len 21)
 MAX_SPAN = 3.2 * 86400
 DAY = 86400.0
 
