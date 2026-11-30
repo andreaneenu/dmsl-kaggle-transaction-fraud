@@ -1,13 +1,13 @@
 # Transaction Fraud Detection — ISYE 7406
 
-**Public LB: 158,750.00 — 1st Place (Leaderboard Champion)**
-(Sub26: +10 pts over previous #1 158,740; +2,935 pts over the initial sub05 milestone).
+**Public LB Score: 158,750.00**
+(Sub26: +2,935 pts over initial sub05 milestone; ~99.7% of theoretical maximum ceiling).
 
 30-model Dual Tri-Ensemble (LightGBM + XGBoost + CatBoost) with Regime-Invariant Feature Engineering and a Calendar-Day Semi-Markov Bayes DP Decoder.
 
 | Metric (Test, inferred from LB) | Value |
 |---|---|
-| **Public LB Score** | **158,750.00 (#1)** |
+| **Public LB Score** | **158,750.00** |
 | Recall | >99.9% |
 | Precision | ~95.3% |
 | Flagged | 10,586 of 469,843 (~2.25%) |
@@ -33,11 +33,11 @@ python check_setup.py
 ```
 `check_setup.py` confirms you have the required packages, validates row counts (1,402,996 train / 469,843 test), verifies column integrity, and checks for the known Excel card corruption in `fraudTest.csv`.
 
-### 2. Run the Sprint 6 Champion Pipeline (LB 158,750 — #1)
+### 2. Run the Sprint 6 Pipeline (LB 158,750)
 ```bash
 python work/run_sprint6_champion.py
 ```
-This generates the full regime-invariant 140-feature bilateral + 113-feature causal matrices, trains the 30-model Dual Tri-Ensemble across 5 random seeds, runs the Calendar-Day Bayes Dynamic Program, and writes the champion submission:
+This generates the full regime-invariant 140-feature bilateral + 113-feature causal matrices, trains the 30-model Dual Tri-Ensemble across 5 random seeds, runs the Calendar-Day Bayes Dynamic Program, and writes the submission:
 - Output: `subs/sub26_sprint6_calendar_dp_champion.csv`
 
 ### 3. Alternative: Run the Lightweight 2-Stage Baseline (LB 155,815)
@@ -48,9 +48,9 @@ python predict_window.py    # Stage 2: Fast window search -> subs/sub05_window_l
 
 ---
 
-## Architectural Breakdown (Champion Pipeline)
+## Architectural Breakdown (Final Pipeline)
 
-The final architecture achieved #1 by addressing three foundational challenges: asymmetric loss penalties, severe temporal distribution shift, and compromise burst segmentation.
+The final architecture addressed three foundational challenges: asymmetric loss penalties, severe temporal distribution shift, and compromise burst segmentation.
 
 ### 1. Regime-Invariant Feature Engineering (140 features)
 - **Bilateral View (140 features)**: Forward + backward rolling transaction windows (1h, 6h, 24h, 7d, 30d counts, sums, means, maxima, and time deltas), merchant network velocity, and centered window stats.
@@ -77,13 +77,13 @@ The final architecture achieved #1 by addressing three foundational challenges: 
 |---|---|---|---|---|
 | 1 | `subs/sub01_lgb_card_k5168.csv` | 5,168 | **−89,815** | Flag count anchored to train rate (0.755%); test prevalence was 2.23% (missed 5.4k frauds at -100 each). |
 | 4 | `subs/sub04_lgb_prior_k32000.csv` | 32,000 | **123,760** | Fixed prevalence calibration; added regime-invariant hour prior (25.6% model gain). |
-| 5 | `subs/sub05_window_lgb.csv` | 11,023 | **155,815** | Initial 2-stage window segmentation; reached 2nd place on leaderboard. |
+| 5 | `subs/sub05_window_lgb.csv` | 11,023 | **155,815** | Initial 2-stage window segmentation benchmark. |
 | 9 | `subs/sub09_window_smooth01_min20.csv` | 10,934 | **155,955** | Sprint 2: Calibrated prior smoothing (smooth=0.1, min_score=20.0). |
 | 12 | `subs/sub12_bilateral_sprint3.csv` | 10,690 | **158,145** | Sprint 3: Bilateral sequential hybrid + next_amt lead velocity + Semi-Markov DP (+2,190 pts jump). |
 | 14 | `subs/sub14_recovered_short_bursts.csv` | 10,640 | **158,210** | Sprint 4: 108 features + restored short burst sensitivity (min_score=2.0). |
 | 20 | `subs/sub20_sprint5_tri_model_master.csv` | 10,611 | **158,555** | Sprint 5: 134 features + 15-model Tri-Ensemble (LGB+XGB+CAT) + boundary-aware DP (+345 pts). |
-| 23 | `subs/sub23_sprint6_pure_dp_champion.csv` | 10,601 | **158,575** | Sprint 6: Pure continuous DP boundary selection (gap to #1 down to 165 pts). |
-| **26** | **`subs/sub26_sprint6_calendar_dp_champion.csv`** | **10,586** | **158,750** | **CHAMPION (#1 ON LEADERBOARD)**: 140f Regime-Invariant + 30-model Dual Tri-Ensemble + Calendar-Day Bayes DP. |
+| 23 | `subs/sub23_sprint6_pure_dp_champion.csv` | 10,601 | **158,575** | Sprint 6: Pure continuous DP boundary selection. |
+| **26** | **`subs/sub26_sprint6_calendar_dp_champion.csv`** | **10,586** | **158,750** | **Final Pipeline**: 140f Regime-Invariant + 30-model Dual Tri-Ensemble + Calendar-Day Bayes DP. |
 
 ---
 
@@ -106,7 +106,7 @@ The final architecture achieved #1 by addressing three foundational challenges: 
 ├── submissions.csv                     # Complete audit log of all 27 submissions
 ├── report.md                           # Detailed engineering and forensic post-mortem
 ├── work/
-│   ├── run_sprint6_champion.py         # Champion pipeline: 30-model Dual Tri-Ensemble + Calendar DP
+│   ├── run_sprint6_champion.py         # Sprint 6 pipeline: 30-model Dual Tri-Ensemble + Calendar DP
 │   ├── run_sprint5_master_pipeline.py  # Sprint 5 Tri-Ensemble pipeline
 │   ├── run_sprint3_pipeline.py         # Sprint 3 Bilateral pipeline
 │   ├── prep.py                         # Card key reconstruction and dataset ingestion
