@@ -64,9 +64,13 @@ The final architecture addressed three foundational challenges: asymmetric loss 
 ### 3. Calendar-Day Semi-Markov Bayes Risk Decoder (Stage 2 DP)
 - **Exact Generative Invariant**: Across all 10,593 training fraud transactions, frauds occur in a single contiguous burst per card spanning integer calendar days with zero interleaving clean transactions.
 - **Bayesian Candidate Scoring**: Evaluates candidate windows using:
-  $$\text{score}(W) = \sum_{t \in W} \left[\text{logit}(p_t) - \text{logit}(\pi)\right] + \log P(\text{length}) + \log P(\text{span}) + \text{tail\_w} \cdot \text{causal\_LLR}$$
+
+  $$\text{score}(W) = \sum_{t \in W} \left[\text{logit}(p_t) - \text{logit}(\pi)\right] + \log P(\text{length}) + \log P(\text{span}) + w_{\text{tail}} \cdot \text{LLR}_{\text{causal}}$$
+
 - **Bayes-Optimal Posterior Marginal Decoding**: Under the asymmetric penalty function (+50 TP, -100 FN, -5 FP), the theoretical break-even marginal probability is:
+
   $$q_t \ge \frac{5}{155} \approx 0.03226$$
+
   Applying this threshold to posterior marginals captures low-scoring edge transactions with near-zero false-alarm risk.
 
 ---
@@ -92,7 +96,7 @@ The final architecture addressed three foundational challenges: asymmetric loss 
 1. **Excel Data Corruption**: `fraudTest.csv` had `cc_num` corrupted to scientific notation (`3.59623E+15`) in 466,881 of 469,843 rows, and lost second-level resolution in string timestamps. Both were fully recovered in `work/prep.py` because `(first, last, street)` uniquely maps 1:1 to `cc_num` across all 1,099 cards, and `unix_time` remains uncorrupted.
 2. **Rotating Traffic Regimes**: In the synthetic dataset generator, legitimate transactions rotate through a ~12-hour block across months while fraud UTC hours remain static. Using raw hour or month variables severely overfits. Replacing them with a regime-invariant Bayesian prior resolved this shift.
 3. **Purity of Compromise Bursts**: In ground-truth training data, every card experiences at most one compromise event, lasting 1–3 contiguous days. No clean transaction ever occurs during an active compromise window. Reframing the task from independent classification to sequence segmentation proved transformative.
-4. **Metric Asymmetry**: With a -100 penalty for false negatives versus -5 for false alarms, recall heavily dominates. Sweeping fixed transaction thresholds was replaced by Bayesian posterior thresholding directly calibrated to the $5/155$ break-even ratio.
+4. **Metric Asymmetry**: With a -100 penalty for false negatives versus -5 for false alarms, recall heavily dominates. Sweeping fixed transaction thresholds was replaced by Bayesian posterior thresholding directly calibrated to the 5/155 break-even ratio.
 
 ---
 
