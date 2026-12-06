@@ -54,6 +54,7 @@ CAT_PARAMS = dict(
     depth=6,
     learning_rate=0.04,
     thread_count=4,
+    allow_writing_files=False,
     verbose=0
 )
 
@@ -392,6 +393,10 @@ def main():
     
     raw_path = os.path.join(WORK, 'raw.parquet')
     feat_path = os.path.join(WORK, 'feat.parquet')
+    if not (os.path.exists(raw_path) and os.path.exists(feat_path)):
+        print('[Sprint 5 Step 0] Building base caches (work/raw.parquet, work/feat.parquet)...')
+        import feats
+        feats.main()
     
     df, X_full = build_sprint5_features(raw_path, feat_path)
     
@@ -486,6 +491,7 @@ def main():
     
     # Export Candidate Submission sub20
     out_file = os.path.join(ROOT, 'subs', 'sub20_sprint5_tri_model_master.csv')
+    os.makedirs(os.path.dirname(out_file), exist_ok=True)
     SUB.build(te.ID.values, final_preds.astype(float), 0.5, out_file, unix_time=te.unix_time.values)
     print(f'[SUCCESS] Wrote candidate submission to: {out_file}')
     

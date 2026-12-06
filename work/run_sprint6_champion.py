@@ -81,6 +81,7 @@ CAT_PARAMS = dict(
     depth=6,
     learning_rate=0.04,
     thread_count=N_THREADS,
+    allow_writing_files=False,
     verbose=0,
 )
 
@@ -286,6 +287,10 @@ def main():
 
     raw_path = os.path.join(WORK, 'raw.parquet')
     feat_path = os.path.join(WORK, 'feat.parquet')
+    if not (os.path.exists(raw_path) and os.path.exists(feat_path)):
+        print('[Sprint 6 Step 0] Building base caches (work/raw.parquet, work/feat.parquet)...', flush=True)
+        import feats
+        feats.main()
 
     df, X_full = build_sprint6_features(raw_path, feat_path)
     lab_mask = (df['is_test'] == 0).values
@@ -323,12 +328,17 @@ def main():
     print(f'[Sprint 6 Stage 2] MAP flags: {int(map_preds.sum()):,} | Bayes q>={Q_THRESHOLD:.4f} flags: {int(final_preds.sum()):,}', flush=True)
 
     out_file = os.path.join(ROOT, 'subs', 'sub26_sprint6_calendar_dp_champion.csv')
+    os.makedirs(os.path.dirname(out_file), exist_ok=True)
     SUB.build(te_df['ID'].values, final_preds.astype(float), 0.5, out_file, unix_time=te_df['unix_time'].values)
     print(f'[SUCCESS] Wrote submission to: {out_file}', flush=True)
 
     dl_path = os.path.expanduser('~/Downloads/sub26_sprint6_calendar_dp_champion.csv')
-    shutil.copyfile(out_file, dl_path)
-    print(f'[SUCCESS] Synced submission to: {dl_path}', flush=True)
+    if os.path.isdir(os.path.dirname(dl_path)):
+        try:
+            shutil.copyfile(out_file, dl_path)
+            print(f'[SUCCESS] Synced submission to: {dl_path}', flush=True)
+        except Exception as e:
+            print(f'[WARNING] Could not sync to Downloads: {e}', flush=True)
 
 
 if __name__ == '__main__':

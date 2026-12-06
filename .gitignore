@@ -17,6 +17,7 @@ submission.csv
 submission_k*.csv
 *.pyc
 __pycache__/
+catboost_info/
 .ipynb_checkpoints/
 .DS_Store
 work/submission_v1_backup.csv

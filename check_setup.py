@@ -13,9 +13,9 @@ EXPECT = {
     'fraudTrain.csv': dict(rows=1402996, ncol=23, has_label=True),
     'fraudTest.csv':  dict(rows=469843,  ncol=22, has_label=False),
 }
-PKGS = [('lightgbm', '4.0'), ('sklearn', '1.3'), ('pandas', '2.0'),
-        ('numpy', '1.24'), ('pyarrow', '12.0'), ('matplotlib', '3.7'),
-        ('scipy', '1.10')]
+PKGS = [('lightgbm', '4.0'), ('xgboost', '2.0'), ('catboost', '1.2'),
+        ('sklearn', '1.3'), ('pandas', '2.0'), ('numpy', '1.24'),
+        ('pyarrow', '12.0'), ('matplotlib', '3.7'), ('scipy', '1.10')]
 ok = True
 
 
@@ -75,9 +75,12 @@ else:
             '-- expected; handled by work/prep.py')
 
 print('\nGenerated on first run (not in git):')
-for f in ['work/raw.parquet', 'work/feat.parquet', 'work/p_test.npy']:
+for f in ['work/raw.parquet', 'work/feat.parquet',
+          'work/p_test_sprint6_bilat_blend.npy', 'work/p_test_sprint6_causal_blend.npy',
+          'work/p_test.npy']:
     print(f'  {"present" if os.path.exists(os.path.join(ROOT, f)) else "will be built":14s} {f}')
 
-print('\n' + ('READY.  Run:  python train.py   then   python predict_window.py'
+print('\n' + ('READY.  Full Sprint 6:  python work/run_sprint6_champion.py\n'
+              '        Baseline:       python train.py   then   python predict_window.py'
               if ok else 'NOT READY -- fix the FAIL lines above.'))
 sys.exit(0 if ok else 1)
